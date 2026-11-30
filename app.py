@@ -545,8 +545,8 @@ with directory_tab:
             photo_source = str(record.get("image_source_url", "")).strip()
             safe_photo_source = escape(photo_source, quote=True) if photo_source.startswith("https://") else ""
             photo_credit = (
-                f'<a class="photo-credit" href="{safe_photo_source}" target="_blank" rel="noopener noreferrer">Photo source ↗</a>'
-                if safe_photo_source else '<span class="photo-credit">Photo not available</span>'
+                f'<a class="photo-credit" href="{safe_photo_source}" target="_blank" rel="noopener noreferrer">{"View public photo gallery ↗" if not raw_image.startswith("https://") else "Photo source ↗"}</a>'
+                if safe_photo_source else '<span class="photo-credit">No verified photo link</span>'
             )
             address = escape(str(record.get("address", "")))
             with card_cols[index % 3]:
