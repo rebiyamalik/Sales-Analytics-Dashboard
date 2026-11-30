@@ -2,10 +2,10 @@
 
 An interactive Streamlit dashboard combining public listings for restaurants and ice-cream businesses in Multan with selected published menu-price snapshots. It also retains a separate, clearly labelled sales analytics demonstration.
 
-## Dashboard sections
+## Multan areas covered\n\nThe business directory includes listings in Gulgasht Colony, DHA Multan, Buch Villas and nearby Buch Villas/Bosan Road locations. Newly added DHA listings include TLT - The Lost Tribe, Velanto by RAR, English Tea House, Howdy, Spice Bazaar, Ice Touch, AI-CHA and Rasheed Cold Corner. Newly added Buch Villas listings include Tavolo, Eastern Cuisine, Vicky Biryani (opposite Buch Villas), Cozy Cup (near Buch Villas), Snowy Ice Cream Rolls, Khoya Qulfa Ice Cream and Sista Cafe.\n\n## Dashboard sections
 
 ### 1. Multan Business Directory
-- 12 public local-business listings: 6 restaurants and 6 ice-cream shops
+- 27 public local-business listings, including DHA Multan and Buch Villas: 6 restaurants and 6 ice-cream shops
 - Business category and Multan area/address
 - Public listing rating and review-count snapshot
 - Google Maps lookup links
