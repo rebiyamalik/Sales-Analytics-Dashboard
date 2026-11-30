@@ -166,15 +166,49 @@ st.markdown(
         font-size: .69rem;
     }
     .business-card {
-        min-height: 190px;
+        min-height: 390px;
         height: 100%;
         margin-bottom: 1rem;
-        padding: 1.05rem 1.1rem;
+        padding: 0;
+        overflow: hidden;
         border: 1px solid var(--line);
         border-radius: 17px;
         background: white;
         box-shadow: 0 5px 16px rgba(25, 45, 75, .04);
         transition: transform .16s ease, box-shadow .16s ease;
+    }
+    .business-photo {
+        display: block;
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        background: #eaf0f4;
+    }
+    .business-photo-placeholder {
+        display: flex;
+        width: 100%;
+        height: 180px;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: .35rem;
+        background: linear-gradient(135deg, #e8f4f2, #f2edf6);
+        color: #62758b;
+        font-size: 2.3rem;
+    }
+    .business-photo-placeholder span {
+        font-size: .69rem;
+        font-weight: 750;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+    .business-card-body { padding: 1rem 1.1rem 1.05rem 1.1rem; }
+    .photo-credit {
+        display: block;
+        margin-top: .35rem;
+        color: #94a0af !important;
+        font-size: .63rem;
+        text-decoration: none !important;
     }
     .business-card:hover {
         transform: translateY(-2px);
@@ -499,19 +533,36 @@ with directory_tab:
             reviews = int(record.get("review_count", 0))
             raw_url = str(record.get("map_url", ""))
             safe_url = escape(raw_url, quote=True) if raw_url.startswith("https://") else "#"
+            raw_image = str(record.get("image_url", "")).strip()
+            image_url = escape(raw_image, quote=True) if raw_image.startswith("https://") else ""
+            photo_source = str(record.get("image_source_url", "")).strip()
+            safe_photo_source = escape(photo_source, quote=True) if photo_source.startswith("https://") else ""
+            photo_credit = (
+                f'<a class="photo-credit" href="{safe_photo_source}" target="_blank" rel="noopener noreferrer">Photo source ↗</a>'
+                if safe_photo_source else '<span class="photo-credit">Photo not available</span>'
+            )
             address = escape(str(record.get("address", "")))
+            photo_html = (
+                f'<img class="business-photo" src="{image_url}" alt="{name} photo" loading="lazy" referrerpolicy="no-referrer">'
+                if image_url
+                else f'<div class="business-photo-placeholder">{"🍦" if type_class else "🍽️"}<span>Photo not available</span></div>'
+            )
             card_html = f"""
             <div class="business-card">
-                <div class="business-top">
-                    <span class="business-type {type_class}">{type_label}</span>
-                    <span class="business-rating">{rating_text}</span>
-                </div>
-                <div class="business-name">{name}</div>
-                <div class="business-category">{category}</div>
-                <div class="business-area">📍 {area}<br>{address}</div>
-                <div class="business-footer">
-                    <span>{reviews:,} public listing reviews</span>
-                    <a class="business-link" href="{safe_url}" target="_blank" rel="noopener noreferrer">View listing ↗</a>
+                {photo_html}
+                <div class="business-card-body">
+                    <div class="business-top">
+                        <span class="business-type {type_class}">{type_label}</span>
+                        <span class="business-rating">{rating_text}</span>
+                    </div>
+                    <div class="business-name">{name}</div>
+                    <div class="business-category">{category}</div>
+                    <div class="business-area">📍 {area}<br>{address}</div>
+                    <div class="business-footer">
+                        <span>{reviews:,} public listing reviews</span>
+                        <a class="business-link" href="{safe_url}" target="_blank" rel="noopener noreferrer">View listing ↗</a>
+                    </div>
+                    {photo_credit}
                 </div>
             </div>
             """
@@ -561,6 +612,17 @@ with price_tab:
     vendors = sorted(prices["business_name"].dropna().unique().tolist())
     selected_vendor = st.selectbox("Select a business", vendors, label_visibility="collapsed")
     vendor_prices = prices[prices["business_name"] == selected_vendor].copy()
+
+    menu_hero_images = {
+        "Melado - Multan": "https://explorerest.sgp1.digitaloceanspaces.com/restaurant/14795/menu/melado-menu-9jpeg-2.jpeg",
+        "Cool N2 Creamery & Cafe - Mall of Multan": "https://images.deliveryhero.io/image/fd-pk/Products/16774397.jpg",
+    }
+    if selected_vendor in menu_hero_images:
+        st.image(
+            menu_hero_images[selected_vendor],
+            caption=f"Product / menu image for {selected_vendor} — see source record for the menu price snapshot.",
+            use_container_width=True,
+        )
 
     groups = sorted(vendor_prices["menu_group"].dropna().unique().tolist())
     selected_groups = st.multiselect("Filter menu category", groups, default=groups, key="price_groups")
