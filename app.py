@@ -457,7 +457,7 @@ def style_chart(fig, height: int = 340):
     return fig
 
 
-@st.cache_data(ttl=86400, show_spinner=False)
+@st.cache_data(ttl=3600, show_spinner=False)
 def load_remote_image(url: str):
     """Fetch remote photos on the Streamlit server so browser hotlink/CORS limits do not break cards."""
     if not isinstance(url, str) or not url.startswith("https://"):
