@@ -63,15 +63,15 @@ st.markdown(
         padding: 3rem 3.2rem;
         border-radius: 24px;
         color: white;
-        background-color: #172b4d;
+        background-color: #111827;
         background-image:
             linear-gradient(90deg,
-                rgba(7, 18, 35, .88) 0%,
-                rgba(7, 18, 35, .72) 42%,
-                rgba(7, 18, 35, .24) 100%),
-            url("https://images.unsplash.com/photo-1696950169630-05908933017f?fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDE4fHx8ZW58MHx8fHx8&ixlib=rb-4.1.0&q=60&w=3000");
+                rgba(0, 0, 0, .54) 0%,
+                rgba(0, 0, 0, .30) 48%,
+                rgba(0, 0, 0, .06) 100%),
+            url("https://images.unsplash.com/photo-1696950169706-d4533c32f81a?auto=format&fit=crop&w=2400&q=85");
         background-size: cover;
-        background-position: center 48%;
+        background-position: center 52%;
         box-shadow: 0 16px 36px rgba(22, 49, 76, .16);
         margin: .25rem 0 1.25rem 0;
     }
@@ -381,10 +381,10 @@ st.markdown(
             background-position: 58% center;
             background-image:
                 linear-gradient(90deg,
-                    rgba(7, 18, 35, .88) 0%,
-                    rgba(7, 18, 35, .68) 66%,
-                    rgba(7, 18, 35, .28) 100%),
-                url("https://images.unsplash.com/photo-1696950169630-05908933017f?fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDE4fHx8ZW58MHx8fHx8&ixlib=rb-4.1.0&q=60&w=3000");
+                    rgba(0, 0, 0, .58) 0%,
+                    rgba(0, 0, 0, .34) 68%,
+                    rgba(0, 0, 0, .10) 100%),
+                url("https://images.unsplash.com/photo-1696950169706-d4533c32f81a?auto=format&fit=crop&w=2400&q=85");
         }
         .hero p { max-width: 95%; font-size: .88rem; }
         .hero-source { right: .8rem; bottom: .7rem; font-size: .56rem; }
@@ -492,7 +492,7 @@ st.markdown(
         <p>Explore local restaurants, find ice-cream spots, compare published menu prices,
         and inspect the data behind every view.</p>
         <div class="hero-foot">PUBLIC LISTING & MENU SNAPSHOT · {SNAPSHOT_DATE.upper()}</div>
-        <div class="hero-source">Representative Pakistani food photo · <a href="https://unsplash.com/photos/a-plate-of-food-with-meat-and-vegetables-k47yJEApCPk" target="_blank" rel="noopener noreferrer">Photo source ↗</a></div>
+        <div class="hero-source">Representative Pakistani food photo · <a href="https://unsplash.com/photos/a-bowl-of-food-with-meat-and-vegetables-on-a-table-5UQQEeZrHyE" target="_blank" rel="noopener noreferrer">Photo source ↗</a></div>
     </div>
     """,
     unsafe_allow_html=True,
