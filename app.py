@@ -54,22 +54,26 @@ st.markdown(
     #MainMenu, footer { visibility: hidden; }
     .hero {
         position: relative;
+        isolation: isolate;
         overflow: hidden;
-        padding: 2.05rem 2.25rem;
+        min-height: 410px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 3rem 3.2rem;
         border-radius: 24px;
         color: white;
-        background: linear-gradient(115deg, #152d50 0%, #155b68 58%, #177c72 100%);
-        box-shadow: 0 16px 36px rgba(22, 49, 76, .13);
+        background-color: #172b4d;
+        background-image:
+            linear-gradient(90deg,
+                rgba(7, 18, 35, .88) 0%,
+                rgba(7, 18, 35, .72) 42%,
+                rgba(7, 18, 35, .24) 100%),
+            url("https://images.unsplash.com/photo-1696950169630-05908933017f?fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDE4fHx8ZW58MHx8fHx8&ixlib=rb-4.1.0&q=60&w=3000");
+        background-size: cover;
+        background-position: center 48%;
+        box-shadow: 0 16px 36px rgba(22, 49, 76, .16);
         margin: .25rem 0 1.25rem 0;
-    }
-    .hero:after {
-        content: "🍨";
-        position: absolute;
-        right: 3.2rem;
-        top: 1.1rem;
-        font-size: 5.5rem;
-        opacity: .13;
-        transform: rotate(-13deg);
     }
     .hero-kicker {
         display: inline-block;
@@ -100,9 +104,23 @@ st.markdown(
     }
     .hero-foot {
         margin-top: 1.05rem;
-        color: #c4e6e4;
+        color: #e1edf3;
         font-size: .78rem;
-        font-weight: 600;
+        font-weight: 650;
+        text-shadow: 0 1px 3px rgba(0,0,0,.5);
+    }
+    .hero-source {
+        position: absolute;
+        right: 1.15rem;
+        bottom: .85rem;
+        z-index: 1;
+        color: rgba(255,255,255,.78);
+        font-size: .63rem;
+        text-shadow: 0 1px 3px rgba(0,0,0,.5);
+    }
+    .hero-source a {
+        color: white !important;
+        text-decoration: underline;
     }
     .section-heading { margin: .4rem 0 1rem 0; }
     .section-heading .eyebrow {
@@ -356,9 +374,20 @@ st.markdown(
         text-align: center;
     }
     @media (max-width: 700px) {
-        .hero { padding: 1.4rem; border-radius: 18px; }
-        .hero:after { right: 1rem; top: 1rem; font-size: 3.4rem; }
-        .hero p { max-width: 90%; font-size: .88rem; }
+        .hero {
+            min-height: 340px;
+            padding: 1.6rem;
+            border-radius: 18px;
+            background-position: 58% center;
+            background-image:
+                linear-gradient(90deg,
+                    rgba(7, 18, 35, .88) 0%,
+                    rgba(7, 18, 35, .68) 66%,
+                    rgba(7, 18, 35, .28) 100%),
+                url("https://images.unsplash.com/photo-1696950169630-05908933017f?fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDE4fHx8ZW58MHx8fHx8&ixlib=rb-4.1.0&q=60&w=3000");
+        }
+        .hero p { max-width: 95%; font-size: .88rem; }
+        .hero-source { right: .8rem; bottom: .7rem; font-size: .56rem; }
         .metric-card { height: 115px; }
         .metric-value { font-size: 1.45rem; }
     }
@@ -455,29 +484,19 @@ except Exception as exc:
     st.stop()
 
 # ---------- Hero ----------
-hero_text, hero_photo = st.columns([1.35, 0.9], gap="large", vertical_alignment="center")
-with hero_text:
-    st.markdown(
-        f"""
-        <div class="hero">
-            <span class="hero-kicker">Multan • Food & Dessert Explorer</span>
-            <h1>Discover Multan's<br>food scene.</h1>
-            <p>Explore local restaurants, find ice-cream spots, compare published menu prices,
-            and inspect the data behind every view.</p>
-            <div class="hero-foot">PUBLIC LISTING & MENU SNAPSHOT · {SNAPSHOT_DATE.upper()}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-with hero_photo:
-    st.image(
-        "https://images.deliveryhero.io/image/fd-pk/LH/wpcj-listing.jpg",
-        use_container_width=True,
-    )
-    st.markdown(
-        '<div class="photo-credit">Representative Pakistani food spread · <a href="https://www.foodpanda.pk/city/multan/cuisine/pakistani?page=5" target="_blank" rel="noopener noreferrer">Foodpanda Multan Pakistani cuisine listings ↗</a></div>',
-        unsafe_allow_html=True,
-    )
+st.markdown(
+    f"""
+    <div class="hero">
+        <span class="hero-kicker">Multan • Food & Dessert Explorer</span>
+        <h1>Discover Multan's<br>food scene.</h1>
+        <p>Explore local restaurants, find ice-cream spots, compare published menu prices,
+        and inspect the data behind every view.</p>
+        <div class="hero-foot">PUBLIC LISTING & MENU SNAPSHOT · {SNAPSHOT_DATE.upper()}</div>
+        <div class="hero-source">Representative Pakistani food photo · <a href="https://unsplash.com/photos/a-plate-of-food-with-meat-and-vegetables-k47yJEApCPk" target="_blank" rel="noopener noreferrer">Photo source ↗</a></div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 st.markdown(
     """
