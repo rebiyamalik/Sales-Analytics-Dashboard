@@ -1,49 +1,47 @@
 # Multan Food & Dessert Analytics
 
-An interactive Streamlit dashboard combining a directory of publicly listed restaurants and ice-cream businesses in Multan with selected online menu-price snapshots. It also retains a separate, clearly labelled sales analytics demo.
+An interactive Streamlit dashboard combining public listings for restaurants and ice-cream businesses in Multan with selected published menu-price snapshots. It also retains a separate, clearly labelled sales analytics demonstration.
 
 ## Dashboard sections
 
 ### 1. Multan Business Directory
-- Publicly listed restaurants and ice-cream shops
-- Business category and Multan area
+- 12 public local-business listings: 6 restaurants and 6 ice-cream shops
+- Business category and Multan area/address
 - Public listing rating and review-count snapshot
-- Links to look up each business on Google Maps
+- Google Maps lookup links
 - Filters by business type and area
 - Downloadable filtered directory
 
 ### 2. Published Menu Prices
-- Selected Melado Multan menu price tiers
-- Selected Cool N2 Creamery & Cafe (Mall of Multan) menu items listed on Foodpanda
-- Prices displayed in PKR
-- Source links and snapshot date
+- 12 Melado Multan price tiers for scoops, thick shakes and take-home buckets
+- 5 Cool N2 Creamery & Cafe (Mall of Multan) items shown on Foodpanda
+- Prices shown in PKR, with item names, price notes and source links
 
 ### 3. Sales Analytics Demo
 The original `sales_data.csv` and sales charts remain available for learning Streamlit and analytics. This transaction dataset is synthetic and is **not** real sales data from any Multan restaurant or ice-cream business. Do not use its sample sales/profit figures as facts about the listed businesses.
 
-## Real-world data and limitations
+## Data notes and limitations
 
-- Business details, areas, addresses, listing ratings, and review counts are a point-in-time public local-business listing snapshot collected on **30 November 2026**.
-- Ratings and review counts can change and may differ across platforms or branches. Use the linked listing/map search to verify current details before visiting.
-- Menu prices are selected published online prices captured on **30 November 2026**. They are not complete menus and may change by branch, offer, or ordering channel. Confirm with the business or ordering platform before purchase.
-- No actual business revenue, order volume, customer count, or profit data is included because those figures are not publicly established by the sources used here.
+- Business names, addresses, categories, ratings and review counts are a public Google Maps listing snapshot checked on **30 November 2026**. Ratings and review counts may change and can differ by platform or branch.
+- Google Maps lookup links are search links, intended to help verify the current location/listing.
+- Menu prices are selected published online prices checked on **30 November 2026**. They are not complete menus and may vary by branch, offer or ordering channel. Confirm prices before purchase.
+- No actual revenue, order volume, customer count, or profit data is included for the named businesses because those figures were not published by the sources used.
+- The data files preserve source names, URLs and check dates so they can be refreshed later.
 
-## Data sources
+## Sources
 
-- **Melado Multan official branch/menu page:** https://melado.com.pk/branches/multan
-  - Published Multan prices include scoop/cup/cone tiers, thick shakes, and take-home buckets.
-- **Cool N2 Creamery & Cafe — Mall of Multan on Foodpanda:** https://www.foodpanda.pk/restaurant/x0xw/cool-n2-creamery-and-cafe-mall-of-multan
-  - Selected ice-cream cup and shake prices shown in the online menu.
-- **Multan ice-cream business directory:** https://www.bizsouthasia.com/PK/multan/ice-cream-shop
-- **Multan ice-cream and dessert listings:** https://restaurantguru.com/ice-cream-Multan-m13
-- Individual business map/search links are included in `multan_food_businesses.csv`.
+- Melado official Multan branch and price page: https://melado.com.pk/branches/multan
+  - Lists three Multan locations (Gulgasht, Mall of Multan, Model Town) and published scoop, shake and bucket price tiers.
+- Cool N2 Creamery & Cafe — Mall of Multan on Foodpanda: https://www.foodpanda.pk/restaurant/x0xw/cool-n2-creamery-and-cafe-mall-of-multan
+  - Menu page displays the selected ice cream cup and shake prices included in the snapshot.
+- Individual public listing/map search links are included in `multan_food_businesses.csv`.
 
 ## Files
 
 - `app.py` — Streamlit application
-- `multan_food_businesses.csv` — public local-business listing snapshot
-- `menu_price_snapshot.csv` — selected published menu prices in PKR
-- `sales_data.csv` — synthetic transaction sample for the separate demo tab
+- `multan_food_businesses.csv` — 12 public local-business listing snapshots
+- `menu_price_snapshot.csv` — 17 published menu-price rows in PKR
+- `sales_data.csv` — illustrative transaction sample for the separate demo tab
 - `requirements.txt` — Python dependencies
 
 ## Run locally
