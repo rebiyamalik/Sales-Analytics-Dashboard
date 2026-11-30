@@ -177,38 +177,46 @@ st.markdown(
         box-shadow: 0 5px 16px rgba(25, 45, 75, .04);
         transition: transform .16s ease, box-shadow .16s ease;
     }
-    .business-photo {
-        display: block;
+    div[data-testid="stImage"] img {
         width: 100%;
         height: 180px;
         object-fit: cover;
+        border-radius: 13px;
         background: #eaf0f4;
     }
-    .business-photo-placeholder {
-        display: flex;
-        width: 100%;
-        height: 180px;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        gap: .35rem;
-        background: linear-gradient(135deg, #e8f4f2, #f2edf6);
-        color: #62758b;
-        font-size: 2.3rem;
+    .business-card-body {
+        min-height: 205px;
+        margin-top: .25rem;
+        padding: 1rem 1.05rem 1.05rem 1.05rem;
+        border: 1px solid var(--line);
+        border-radius: 0 0 15px 15px;
+        background: white;
+        box-shadow: 0 5px 16px rgba(25,45,75,.035);
     }
-    .business-photo-placeholder span {
-        font-size: .69rem;
-        font-weight: 750;
-        letter-spacing: .04em;
-        text-transform: uppercase;
-    }
-    .business-card-body { padding: 1rem 1.1rem 1.05rem 1.1rem; }
     .photo-credit {
         display: block;
         margin-top: .35rem;
         color: #94a0af !important;
         font-size: .63rem;
         text-decoration: none !important;
+    }
+    .photo-placeholder {
+        display:flex;
+        height:180px;
+        align-items:center;
+        justify-content:center;
+        flex-direction:column;
+        gap:.4rem;
+        border-radius:13px;
+        background:linear-gradient(135deg,#e8f4f2,#f2edf6);
+        color:#62758b;
+        font-size:2.2rem;
+    }
+    .photo-placeholder span {
+        font-size:.68rem;
+        font-weight:750;
+        letter-spacing:.04em;
+        text-transform:uppercase;
     }
     .business-card:hover {
         transform: translateY(-2px);
@@ -534,7 +542,6 @@ with directory_tab:
             raw_url = str(record.get("map_url", ""))
             safe_url = escape(raw_url, quote=True) if raw_url.startswith("https://") else "#"
             raw_image = str(record.get("image_url", "")).strip()
-            image_url = escape(raw_image, quote=True) if raw_image.startswith("https://") else ""
             photo_source = str(record.get("image_source_url", "")).strip()
             safe_photo_source = escape(photo_source, quote=True) if photo_source.startswith("https://") else ""
             photo_credit = (
@@ -542,14 +549,21 @@ with directory_tab:
                 if safe_photo_source else '<span class="photo-credit">Photo not available</span>'
             )
             address = escape(str(record.get("address", "")))
-            photo_html = (
-                f'<img class="business-photo" src="{image_url}" alt="{name} photo" loading="lazy" referrerpolicy="no-referrer">'
-                if image_url
-                else f'<div class="business-photo-placeholder">{"🍦" if type_class else "🍽️"}<span>Photo not available</span></div>'
-            )
-            card_html = f"""
-            <div class="business-card">
-                {photo_html}
+            with card_cols[index % 3]:
+                if raw_image.startswith("https://"):
+                    try:
+                        st.image(raw_image, use_container_width=True)
+                    except Exception:
+                        st.markdown(
+                            f'<div class="photo-placeholder">{"🍦" if type_class else "🍽️"}<span>Photo could not load</span></div>',
+                            unsafe_allow_html=True,
+                        )
+                else:
+                    st.markdown(
+                        f'<div class="photo-placeholder">{"🍦" if type_class else "🍽️"}<span>Photo not available</span></div>',
+                        unsafe_allow_html=True,
+                    )
+                card_html = f"""
                 <div class="business-card-body">
                     <div class="business-top">
                         <span class="business-type {type_class}">{type_label}</span>
@@ -564,9 +578,7 @@ with directory_tab:
                     </div>
                     {photo_credit}
                 </div>
-            </div>
-            """
-            with card_cols[index % 3]:
+                """
                 st.markdown(card_html, unsafe_allow_html=True)
 
         with st.expander("View business data table"):
@@ -614,8 +626,8 @@ with price_tab:
     vendor_prices = prices[prices["business_name"] == selected_vendor].copy()
 
     menu_hero_images = {
-        "Melado - Multan": "https://explorerest.sgp1.digitaloceanspaces.com/restaurant/14795/menu/melado-menu-9jpeg-2.jpeg",
-        "Cool N2 Creamery & Cafe - Mall of Multan": "https://images.deliveryhero.io/image/fd-pk/Products/16774397.jpg",
+        "Melado - Multan": "https://explorerest.sgp1.digitaloceanspaces.com/restaurant/14795/menu/melado-menu-1jpeg-2.jpeg",
+        "Cool N2 Creamery & Cafe - Mall of Multan": "https://images.deliveryhero.io/image/fd-pk/Products/16774397.jpg?width=%25s",
     }
     if selected_vendor in menu_hero_images:
         st.image(
