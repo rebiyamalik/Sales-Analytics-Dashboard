@@ -75,3 +75,7 @@ streamlit run app.py
 6. Deploy.
 
 The app does not require secrets or external credentials.
+
+## Image handling
+
+Business photos are downloaded and cached server-side by the Streamlit app to reduce broken images caused by browser hotlink restrictions. If a business-specific photo cannot be retrieved, the dashboard uses a labelled representative category image (restaurant, burger, café, or ice cream), not a photo claimed to depict that business. Photo sources are stored in the business CSV.
