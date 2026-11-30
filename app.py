@@ -183,6 +183,10 @@ st.markdown(
         object-fit: cover;
         border-radius: 13px;
         background: #eaf0f4;
+        box-shadow: 0 8px 22px rgba(25, 45, 75, .08);
+    }
+    div[data-testid="stHorizontalBlock"] div[data-testid="stImage"] img {
+        border-radius: 20px;
     }
     .business-card-body {
         min-height: 205px;
@@ -451,18 +455,29 @@ except Exception as exc:
     st.stop()
 
 # ---------- Hero ----------
-st.markdown(
-    f"""
-    <div class="hero">
-        <span class="hero-kicker">Multan • Food & Dessert Explorer</span>
-        <h1>Discover Multan's<br>food scene.</h1>
-        <p>Explore local restaurants, find ice-cream spots, compare published menu prices,
-        and inspect the data behind every view.</p>
-        <div class="hero-foot">PUBLIC LISTING & MENU SNAPSHOT · {SNAPSHOT_DATE.upper()}</div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+hero_text, hero_photo = st.columns([1.35, 0.9], gap="large", vertical_alignment="center")
+with hero_text:
+    st.markdown(
+        f"""
+        <div class="hero">
+            <span class="hero-kicker">Multan • Food & Dessert Explorer</span>
+            <h1>Discover Multan's<br>food scene.</h1>
+            <p>Explore local restaurants, find ice-cream spots, compare published menu prices,
+            and inspect the data behind every view.</p>
+            <div class="hero-foot">PUBLIC LISTING & MENU SNAPSHOT · {SNAPSHOT_DATE.upper()}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+with hero_photo:
+    st.image(
+        "https://images.deliveryhero.io/image/fd-pk/LH/wpcj-listing.jpg",
+        use_container_width=True,
+    )
+    st.markdown(
+        '<div class="photo-credit">Representative Pakistani food spread · <a href="https://www.foodpanda.pk/city/multan/cuisine/pakistani?page=5" target="_blank" rel="noopener noreferrer">Foodpanda Multan Pakistani cuisine listings ↗</a></div>',
+        unsafe_allow_html=True,
+    )
 
 st.markdown(
     """
