@@ -600,20 +600,22 @@ with directory_tab:
                         f'<div class="photo-placeholder">{"🍦" if type_class else "🍽️"}<span>Photo unavailable</span></div>',
                         unsafe_allow_html=True,
                     )
-            safe_photo_source = escape(fallback_source if used_fallback else photo_source, quote=True)
-            if used_fallback:
-                photo_credit = (
-                    f'<a class="photo-credit" href="{safe_photo_source}" target="_blank" rel="noopener noreferrer">Representative image · not this business's own photo ↗</a>'
-                    if safe_photo_source else '<span class="photo-credit">Representative category image</span>'
-                )
-            elif photo_loaded and photo_source.startswith("https://"):
-                photo_credit = f'<a class="photo-credit" href="{escape(photo_source, quote=True)}" target="_blank" rel="noopener noreferrer">Photo source ↗</a>'
-            elif not raw_image and photo_source.startswith("https://"):
-                photo_credit = f'<a class="photo-credit" href="{escape(photo_source, quote=True)}" target="_blank" rel="noopener noreferrer">View public photo gallery ↗</a>'
-            else:
-                photo_credit = '<span class="photo-credit">Photo source not verified</span>'
-            address = escape(str(record.get("address", "")))
-            card_html = f"""
+
+                safe_photo_source = escape(fallback_source if used_fallback else photo_source, quote=True)
+                if used_fallback:
+                    photo_credit = (
+                        f"<a class=\"photo-credit\" href=\"{safe_photo_source}\" target=\"_blank\" rel=\"noopener noreferrer\">Representative image · not this business's own photo ↗</a>"
+                        if safe_photo_source else '<span class="photo-credit">Representative category image</span>'
+                    )
+                elif photo_loaded and photo_source.startswith("https://"):
+                    photo_credit = f'<a class="photo-credit" href="{escape(photo_source, quote=True)}" target="_blank" rel="noopener noreferrer">Photo source ↗</a>'
+                elif not raw_image and photo_source.startswith("https://"):
+                    photo_credit = f'<a class="photo-credit" href="{escape(photo_source, quote=True)}" target="_blank" rel="noopener noreferrer">View public photo gallery ↗</a>'
+                else:
+                    photo_credit = '<span class="photo-credit">Photo source not verified</span>'
+
+                address = escape(str(record.get("address", "")))
+                card_html = f"""
                 <div class="business-card-body">
                     <div class="business-top">
                         <span class="business-type {type_class}">{type_label}</span>
@@ -630,6 +632,7 @@ with directory_tab:
                 </div>
                 """
                 st.markdown(card_html, unsafe_allow_html=True)
+
 
         with st.expander("View business data table"):
             display_columns = [
