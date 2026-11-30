@@ -1,3 +1,4 @@
+from html import escape
 from pathlib import Path
 
 import pandas as pd
@@ -8,22 +9,376 @@ BASE_DIR = Path(__file__).parent
 BUSINESSES_PATH = BASE_DIR / "multan_food_businesses.csv"
 PRICES_PATH = BASE_DIR / "menu_price_snapshot.csv"
 SALES_PATH = BASE_DIR / "sales_data.csv"
-SNAPSHOT_DATE = "30 Nov 2026"
+SNAPSHOT_DATE = "30 November 2026"
 
 st.set_page_config(
     page_title="Multan Food & Dessert Analytics",
     page_icon="🍦",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-st.title("🍽️ Multan Food & Dessert Analytics")
-st.caption(
-    "A local discovery and price dashboard for restaurants and ice-cream businesses in Multan, Pakistan."
+# ---------- Design system ----------
+st.markdown(
+    """
+    <style>
+    :root {
+        --ink: #172b4d;
+        --muted: #61738a;
+        --teal: #0f766e;
+        --teal-soft: #e5f5f2;
+        --blue: #3157a4;
+        --blue-soft: #edf2ff;
+        --rose: #be5572;
+        --rose-soft: #fff0f4;
+        --canvas: #f5f7fb;
+        --line: #e5eaf1;
+    }
+    html, body, [class*="css"] {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    [data-testid="stAppViewContainer"] { background: var(--canvas); }
+    [data-testid="stHeader"] { background: rgba(245,247,251,.88); }
+    [data-testid="stSidebar"] {
+        background: #eef2f7;
+        border-right: 1px solid var(--line);
+    }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+        color: var(--muted);
+    }
+    .block-container {
+        max-width: 1440px;
+        padding-top: 1.6rem;
+        padding-bottom: 3.2rem;
+    }
+    #MainMenu, footer { visibility: hidden; }
+    .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 2.05rem 2.25rem;
+        border-radius: 24px;
+        color: white;
+        background: linear-gradient(115deg, #152d50 0%, #155b68 58%, #177c72 100%);
+        box-shadow: 0 16px 36px rgba(22, 49, 76, .13);
+        margin: .25rem 0 1.25rem 0;
+    }
+    .hero:after {
+        content: "🍨";
+        position: absolute;
+        right: 3.2rem;
+        top: 1.1rem;
+        font-size: 5.5rem;
+        opacity: .13;
+        transform: rotate(-13deg);
+    }
+    .hero-kicker {
+        display: inline-block;
+        padding: .34rem .7rem;
+        border: 1px solid rgba(255,255,255,.24);
+        border-radius: 999px;
+        color: #d9f8f1;
+        background: rgba(255,255,255,.10);
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .11em;
+        text-transform: uppercase;
+    }
+    .hero h1 {
+        margin: .85rem 0 .45rem 0;
+        color: white;
+        font-size: clamp(2rem, 4vw, 3.1rem);
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: -.04em;
+    }
+    .hero p {
+        max-width: 760px;
+        margin: 0;
+        color: #dbe9ef;
+        font-size: 1rem;
+        line-height: 1.65;
+    }
+    .hero-foot {
+        margin-top: 1.05rem;
+        color: #c4e6e4;
+        font-size: .78rem;
+        font-weight: 600;
+    }
+    .section-heading { margin: .4rem 0 1rem 0; }
+    .section-heading .eyebrow {
+        color: var(--teal);
+        font-size: .70rem;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        margin-bottom: .25rem;
+    }
+    .section-heading h2 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 1.55rem;
+        line-height: 1.25;
+        font-weight: 780;
+        letter-spacing: -.025em;
+    }
+    .section-heading p {
+        margin: .38rem 0 0 0;
+        color: var(--muted);
+        font-size: .91rem;
+    }
+    .metric-card {
+        height: 126px;
+        padding: 1rem 1.1rem;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        background: white;
+        box-shadow: 0 4px 14px rgba(25, 45, 75, .035);
+    }
+    .metric-top {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        color: var(--muted);
+        font-size: .76rem;
+        font-weight: 700;
+    }
+    .metric-icon {
+        display: inline-flex;
+        width: 29px;
+        height: 29px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: var(--metric-soft, var(--teal-soft));
+        font-size: 1rem;
+    }
+    .metric-value {
+        margin-top: .62rem;
+        color: var(--ink);
+        font-size: 1.72rem;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -.035em;
+    }
+    .metric-detail {
+        margin-top: .25rem;
+        color: #8290a3;
+        font-size: .69rem;
+    }
+    .business-card {
+        min-height: 190px;
+        height: 100%;
+        margin-bottom: 1rem;
+        padding: 1.05rem 1.1rem;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        background: white;
+        box-shadow: 0 5px 16px rgba(25, 45, 75, .04);
+        transition: transform .16s ease, box-shadow .16s ease;
+    }
+    .business-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(25, 45, 75, .08);
+    }
+    .business-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+        margin-bottom: .75rem;
+    }
+    .business-type {
+        padding: .28rem .55rem;
+        border-radius: 999px;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-size: .65rem;
+        font-weight: 800;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+    .business-type.ice {
+        background: var(--rose-soft);
+        color: var(--rose);
+    }
+    .business-rating {
+        color: #9a6715;
+        font-size: .78rem;
+        font-weight: 800;
+    }
+    .business-name {
+        min-height: 2.7rem;
+        color: var(--ink);
+        font-size: 1.02rem;
+        line-height: 1.3;
+        font-weight: 780;
+    }
+    .business-category {
+        margin-top: .22rem;
+        color: var(--muted);
+        font-size: .77rem;
+    }
+    .business-area {
+        margin-top: .8rem;
+        color: #53667e;
+        font-size: .75rem;
+    }
+    .business-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5rem;
+        margin-top: .85rem;
+        padding-top: .65rem;
+        border-top: 1px solid #edf0f4;
+        color: #8794a6;
+        font-size: .69rem;
+    }
+    .business-link {
+        color: var(--teal) !important;
+        font-size: .73rem;
+        font-weight: 800;
+        text-decoration: none !important;
+    }
+    .business-link:hover { text-decoration: underline !important; }
+    .note-box {
+        padding: .85rem 1rem;
+        border: 1px solid #d9e8ee;
+        border-left: 4px solid var(--teal);
+        border-radius: 12px;
+        background: #f0f8f8;
+        color: #466273;
+        font-size: .82rem;
+        line-height: 1.5;
+        margin: .7rem 0 1rem 0;
+    }
+    .subtle-label {
+        margin: .3rem 0 .55rem 0;
+        color: #61738a;
+        font-size: .78rem;
+        font-weight: 750;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+    div[data-testid="stTabs"] > div[role="tablist"] {
+        gap: .45rem;
+        padding: .4rem;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #edf1f6;
+    }
+    div[data-testid="stTabs"] button[role="tab"] {
+        min-height: 2.75rem;
+        padding: .55rem 1rem;
+        border: 0;
+        border-radius: 10px;
+        color: #53667e;
+        font-weight: 750;
+    }
+    div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+        color: var(--ink);
+        background: white;
+        box-shadow: 0 2px 8px rgba(25,45,75,.08);
+    }
+    div[data-testid="stPlotlyChart"] {
+        padding: .35rem;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: white;
+        box-shadow: 0 4px 14px rgba(25,45,75,.025);
+    }
+    div[data-testid="stDataFrame"] {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: white;
+    }
+    div.stButton > button, div.stDownloadButton > button {
+        border-radius: 10px;
+        font-weight: 700;
+    }
+    div.stDownloadButton > button {
+        border: 1px solid #c9dedb;
+        color: #155e59;
+        background: #eff9f7;
+    }
+    div[data-testid="stAlert"] { border-radius: 12px; }
+    .footer-line {
+        padding-top: .8rem;
+        color: #8a97a8;
+        font-size: .73rem;
+        text-align: center;
+    }
+    @media (max-width: 700px) {
+        .hero { padding: 1.4rem; border-radius: 18px; }
+        .hero:after { right: 1rem; top: 1rem; font-size: 3.4rem; }
+        .hero p { max-width: 90%; font-size: .88rem; }
+        .metric-card { height: 115px; }
+        .metric-value { font-size: 1.45rem; }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
-st.info(
-    "Real-world section: public business-listing details and published menu-price snapshots. "
-    "These are not sales records. Ratings and prices can change; check the linked source before visiting or ordering."
-)
+
+
+def section_heading(eyebrow: str, title: str, description: str) -> None:
+    st.markdown(
+        f"""
+        <div class="section-heading">
+            <div class="eyebrow">{escape(eyebrow)}</div>
+            <h2>{escape(title)}</h2>
+            <p>{escape(description)}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def metric_card(label: str, value: str, detail: str, icon: str, soft_color: str) -> None:
+    st.markdown(
+        f"""
+        <div class="metric-card" style="--metric-soft:{soft_color}">
+            <div class="metric-top">
+                <span class="metric-icon">{escape(icon)}</span>
+                <span>{escape(label)}</span>
+            </div>
+            <div class="metric-value">{escape(value)}</div>
+            <div class="metric-detail">{escape(detail)}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def style_chart(fig, height: int = 340):
+    fig.update_layout(
+        template="plotly_white",
+        height=height,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Inter, Segoe UI, sans-serif", color="#53667e", size=11),
+        margin=dict(l=10, r=16, t=28, b=12),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="left",
+            x=0,
+            title=None,
+            font=dict(size=10),
+        ),
+        hoverlabel=dict(bgcolor="#172b4d", font_color="white"),
+    )
+    fig.update_xaxes(showgrid=False, zeroline=False, linecolor="#e5eaf1")
+    fig.update_yaxes(
+        showgrid=True,
+        gridcolor="#edf1f5",
+        gridwidth=1,
+        zeroline=False,
+        linecolor="#e5eaf1",
+    )
+    return fig
 
 
 @st.cache_data
@@ -53,157 +408,224 @@ except Exception as exc:
     st.error(f"Could not load the Multan public data files: {exc}")
     st.stop()
 
-directory_tab, price_tab, demo_tab = st.tabs(
-    ["📍 Multan Business Directory", "🍨 Published Menu Prices", "📊 Sales Analytics Demo"]
+# ---------- Hero ----------
+st.markdown(
+    f"""
+    <div class="hero">
+        <span class="hero-kicker">Multan • Food & Dessert Explorer</span>
+        <h1>Discover Multan's<br>food scene.</h1>
+        <p>Explore local restaurants, find ice-cream spots, compare published menu prices,
+        and inspect the data behind every view.</p>
+        <div class="hero-foot">PUBLIC LISTING & MENU SNAPSHOT · {SNAPSHOT_DATE.upper()}</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
+st.markdown(
+    """
+    <div class="note-box">
+        <strong>Data transparency:</strong> Business ratings and review counts are public-listing snapshots,
+        and menu prices are selected published prices. Neither represents actual revenue, customer volume,
+        or profit for the named businesses.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+directory_tab, price_tab, demo_tab = st.tabs(
+    ["📍  Business directory", "🍨  Menu price explorer", "📊  Sales demo"]
+)
+
+# ---------- Business directory ----------
 with directory_tab:
-    st.subheader("Restaurants and ice-cream shops in Multan")
-    st.caption(
-        f"Public listing snapshot captured {SNAPSHOT_DATE}. Review counts and ratings are point-in-time listing metrics, not customer or sales totals."
+    section_heading(
+        "Explore local businesses",
+        "Restaurants & ice-cream spots",
+        "Filter by business type, area, or name. Open a listing to check its latest location and details.",
     )
 
-    filter_col1, filter_col2 = st.columns(2)
-    types = sorted(businesses["business_type"].dropna().unique().tolist())
-    areas = sorted(businesses["area"].dropna().unique().tolist())
-    with filter_col1:
-        selected_types = st.multiselect("Business type", types, default=types, key="biz_types")
-    with filter_col2:
-        selected_areas = st.multiselect("Area", areas, default=areas, key="biz_areas")
+    with st.container():
+        filter_col1, filter_col2, filter_col3 = st.columns([1, 1, 1.25])
+        types = sorted(businesses["business_type"].dropna().unique().tolist())
+        areas = sorted(businesses["area"].dropna().unique().tolist())
+
+        with filter_col1:
+            selected_types = st.multiselect("Business type", types, default=types, key="biz_types")
+        with filter_col2:
+            selected_areas = st.multiselect("Area", areas, default=areas, key="biz_areas")
+        with filter_col3:
+            search_text = st.text_input("Search business", placeholder="Try: Melado, Gulgasht...", key="biz_search")
 
     visible = businesses[
         businesses["business_type"].isin(selected_types)
         & businesses["area"].isin(selected_areas)
     ].copy()
+    if search_text.strip():
+        term = search_text.strip().casefold()
+        searchable = visible[["name", "category", "area", "address"]].fillna("").astype(str).agg(" ".join, axis=1)
+        visible = visible[searchable.str.casefold().str.contains(term, regex=False)]
 
     if visible.empty:
-        st.warning("No businesses match the selected filters.")
+        st.warning("No businesses match those filters. Try clearing one or more filters.")
     else:
         restaurant_count = int((visible["business_type"] == "Restaurant").sum())
         ice_cream_count = int((visible["business_type"] == "Ice-cream shop").sum())
         average_rating = visible["listing_rating"].mean()
+        total_reviews = int(visible["review_count"].sum())
 
         k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Listed businesses", f"{len(visible):,}")
-        k2.metric("Restaurants", f"{restaurant_count:,}")
-        k3.metric("Ice-cream shops", f"{ice_cream_count:,}")
-        k4.metric("Average listing rating", f"{average_rating:.2f}/5" if pd.notna(average_rating) else "N/A")
+        with k1:
+            metric_card("Businesses listed", f"{len(visible):,}", "Matching your filters", "📍", "#e5f5f2")
+        with k2:
+            metric_card("Restaurants", f"{restaurant_count:,}", "Public business listings", "🍽️", "#edf2ff")
+        with k3:
+            metric_card("Ice-cream shops", f"{ice_cream_count:,}", "Public business listings", "🍦", "#fff0f4")
+        with k4:
+            metric_card("Average rating", f"{average_rating:.2f}/5" if pd.notna(average_rating) else "N/A", f"{total_reviews:,} listing reviews combined", "★", "#fff6e6")
 
-        chart_left, chart_right = st.columns(2)
-        with chart_left:
-            st.markdown("#### Most-reviewed listings")
-            top_reviewed = visible.nlargest(10, "review_count").sort_values("review_count")
-            fig = px.bar(
-                top_reviewed,
-                x="review_count",
-                y="name",
-                color="business_type",
-                orientation="h",
-                hover_data=["listing_rating", "area"],
-                labels={"review_count": "Public listing reviews", "name": "Business", "business_type": "Type"},
+        st.markdown('<div class="subtle-label">Business snapshots</div>', unsafe_allow_html=True)
+        card_cols = st.columns(3)
+        card_records = visible.sort_values(["business_type", "listing_rating"], ascending=[True, False]).to_dict("records")
+        for index, record in enumerate(card_records):
+            name = escape(str(record.get("name", "")))
+            business_type = str(record.get("business_type", ""))
+            type_class = "ice" if business_type == "Ice-cream shop" else ""
+            type_label = escape(business_type)
+            rating = record.get("listing_rating")
+            rating_text = f"★ {float(rating):.1f}/5" if pd.notna(rating) else "Rating N/A"
+            area = escape(str(record.get("area", "")))
+            category = escape(str(record.get("category", "")))
+            reviews = int(record.get("review_count", 0))
+            raw_url = str(record.get("map_url", ""))
+            safe_url = escape(raw_url, quote=True) if raw_url.startswith("https://") else "#"
+            address = escape(str(record.get("address", "")))
+            card_html = f"""
+            <div class="business-card">
+                <div class="business-top">
+                    <span class="business-type {type_class}">{type_label}</span>
+                    <span class="business-rating">{rating_text}</span>
+                </div>
+                <div class="business-name">{name}</div>
+                <div class="business-category">{category}</div>
+                <div class="business-area">📍 {area}<br>{address}</div>
+                <div class="business-footer">
+                    <span>{reviews:,} public listing reviews</span>
+                    <a class="business-link" href="{safe_url}" target="_blank" rel="noopener noreferrer">View listing ↗</a>
+                </div>
+            </div>
+            """
+            with card_cols[index % 3]:
+                st.markdown(card_html, unsafe_allow_html=True)
+
+        with st.expander("View business data table"):
+            display_columns = [
+                "name", "business_type", "category", "area", "address",
+                "listing_rating", "review_count", "map_url", "source_name",
+            ]
+            st.dataframe(
+                visible[display_columns].sort_values(["business_type", "name"]),
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "map_url": st.column_config.LinkColumn("Map / listing", display_text="Open listing"),
+                    "listing_rating": st.column_config.NumberColumn("Rating / 5", format="%.1f"),
+                    "review_count": st.column_config.NumberColumn("Listing reviews", format="%d"),
+                },
             )
-            fig.update_layout(yaxis_title=None, legend_title="Business type")
-            st.plotly_chart(fig, use_container_width=True)
 
-        with chart_right:
-            st.markdown("#### Listing ratings")
-            rating_data = visible.sort_values("listing_rating", ascending=True)
-            fig = px.bar(
-                rating_data,
-                x="listing_rating",
-                y="name",
-                color="business_type",
-                orientation="h",
-                hover_data=["review_count", "area"],
-                range_x=[0, 5],
-                labels={"listing_rating": "Listing rating (out of 5)", "name": "Business", "business_type": "Type"},
-            )
-            fig.update_layout(yaxis_title=None, legend_title="Business type")
-            st.plotly_chart(fig, use_container_width=True)
-
-        st.markdown("#### Business records")
-        display_columns = [
-            "name", "business_type", "category", "area", "address",
-            "listing_rating", "review_count", "map_url", "source_name",
-        ]
-        st.dataframe(
-            visible[display_columns].sort_values(["business_type", "name"]),
-            use_container_width=True,
-            hide_index=True,
-            column_config={
-                "map_url": st.column_config.LinkColumn("Map / listing", display_text="Open listing"),
-                "listing_rating": st.column_config.NumberColumn("Rating / 5", format="%.1f"),
-                "review_count": st.column_config.NumberColumn("Listing reviews", format="%d"),
-            },
-        )
         st.download_button(
-            "Download filtered business directory (CSV)",
+            "⬇  Download filtered business directory",
             data=visible.to_csv(index=False).encode("utf-8"),
             file_name="multan_food_businesses_filtered.csv",
             mime="text/csv",
+            key="download_businesses",
         )
 
-    with st.expander("Data notes and limitations"):
+    with st.expander("About this data"):
         st.markdown(
-            "- Business names, categories, addresses, ratings and review counts were collected from public local-business listings on 30 November 2026.\n"
-            "- Ratings and review counts are snapshots and can change; different platforms or branches may show different figures.\n"
-            "- The map/listing link opens a search for the business so you can verify its current details.\n"
-            "- No actual business revenue, orders, customer counts, or profit data is included."
+            "- Business names, categories, addresses, ratings and review counts are public listing snapshots checked on 30 November 2026.\n"
+            "- Ratings and review counts can change and may differ between platforms or branches.\n"
+            "- Listing links open a map search so you can verify current details.\n"
+            "- No actual revenue, order volume, customer counts, or profit data is included."
         )
 
+# ---------- Menu price explorer ----------
 with price_tab:
-    st.subheader("Published menu-price snapshot")
-    st.caption(
-        "Selected online menu prices captured 30 November 2026. This is not a complete menu and prices may vary by branch, offer, or ordering channel."
+    section_heading(
+        "Compare published prices",
+        "Menu price explorer",
+        "Browse selected ice-cream and dessert items. All prices are displayed in Pakistani rupees (PKR).",
     )
 
     vendors = sorted(prices["business_name"].dropna().unique().tolist())
-    selected_vendor = st.selectbox("Choose business", vendors)
+    selected_vendor = st.selectbox("Select a business", vendors, label_visibility="collapsed")
     vendor_prices = prices[prices["business_name"] == selected_vendor].copy()
 
-    p1, p2, p3 = st.columns(3)
-    p1.metric("Listed menu items", f"{len(vendor_prices):,}")
-    p2.metric("Lowest published price", f"PKR {vendor_prices['price_pkr'].min():,.0f}")
-    p3.metric("Highest published price", f"PKR {vendor_prices['price_pkr'].max():,.0f}")
+    groups = sorted(vendor_prices["menu_group"].dropna().unique().tolist())
+    selected_groups = st.multiselect("Filter menu category", groups, default=groups, key="price_groups")
+    vendor_prices = vendor_prices[vendor_prices["menu_group"].isin(selected_groups)]
 
-    fig = px.bar(
-        vendor_prices.sort_values("price_pkr"),
-        x="price_pkr",
-        y="item_label",
-        color="menu_group",
-        orientation="h",
-        text="price_pkr",
-        labels={"price_pkr": "Published price (PKR)", "item_label": "Menu item", "menu_group": "Menu group"},
-    )
-    fig.update_traces(texttemplate="Rs. %{text:,.0f}", textposition="outside")
-    fig.update_layout(yaxis_title=None, xaxis_title="Price (PKR)", margin=dict(r=70))
-    st.plotly_chart(fig, use_container_width=True)
+    if vendor_prices.empty:
+        st.warning("No menu items match the selected category.")
+    else:
+        p1, p2, p3 = st.columns(3)
+        with p1:
+            metric_card("Menu items", f"{len(vendor_prices):,}", "Published items in this view", "🍨", "#fff0f4")
+        with p2:
+            metric_card("Lowest listed price", f"Rs. {vendor_prices['price_pkr'].min():,.0f}", "Among selected items", "↘", "#e5f5f2")
+        with p3:
+            metric_card("Highest listed price", f"Rs. {vendor_prices['price_pkr'].max():,.0f}", "Among selected items", "↗", "#edf2ff")
 
-    st.markdown("#### Price records")
-    st.dataframe(
-        vendor_prices[["item_label", "menu_group", "price_pkr", "price_note", "source_name", "source_url", "checked_date"]],
-        use_container_width=True,
-        hide_index=True,
-        column_config={
-            "price_pkr": st.column_config.NumberColumn("Price (PKR)", format="Rs. %.0f"),
-            "source_url": st.column_config.LinkColumn("Source page", display_text="Open source"),
-        },
-    )
-    st.download_button(
-        "Download menu-price snapshot (CSV)",
-        data=vendor_prices.to_csv(index=False).encode("utf-8"),
-        file_name="multan_menu_price_snapshot.csv",
-        mime="text/csv",
-    )
-    st.warning(
-        "Use these as reference prices only. Confirm the current price with the business or delivery platform before placing an order."
+        st.markdown('<div class="subtle-label">Price comparison</div>', unsafe_allow_html=True)
+        chart_prices = vendor_prices.sort_values("price_pkr", ascending=True)
+        fig = px.bar(
+            chart_prices,
+            x="price_pkr",
+            y="item_label",
+            color="menu_group",
+            orientation="h",
+            text="price_pkr",
+            color_discrete_sequence=["#0f766e", "#5275b8", "#d97892", "#d6a246"],
+            labels={"price_pkr": "Published price (PKR)", "item_label": "Menu item", "menu_group": "Menu category"},
+        )
+        fig.update_traces(texttemplate="Rs. %{text:,.0f}", textposition="outside", cliponaxis=False)
+        fig.update_layout(xaxis_title="Price (PKR)", yaxis_title=None, margin=dict(l=8, r=85, t=25, b=10), height=max(330, len(chart_prices) * 38))
+        style_chart(fig, height=max(330, len(chart_prices) * 38))
+        st.plotly_chart(fig, use_container_width=True)
+
+        with st.expander("View price records and sources"):
+            st.dataframe(
+                vendor_prices[["item_label", "menu_group", "price_pkr", "price_note", "source_name", "source_url", "checked_date"]],
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "price_pkr": st.column_config.NumberColumn("Price (PKR)", format="Rs. %.0f"),
+                    "source_url": st.column_config.LinkColumn("Source page", display_text="Open source"),
+                },
+            )
+        st.download_button(
+            "⬇  Download selected menu prices",
+            data=vendor_prices.to_csv(index=False).encode("utf-8"),
+            file_name="multan_menu_price_snapshot.csv",
+            mime="text/csv",
+            key="download_prices",
+        )
+
+    st.markdown(
+        '<div class="note-box">Reference prices only. The snapshot is not a complete menu and may differ by branch, offer, or ordering channel. Confirm with the business before purchasing.</div>',
+        unsafe_allow_html=True,
     )
 
+# ---------- Illustrative sales demo ----------
 with demo_tab:
-    st.subheader("Illustrative sales analytics")
+    section_heading(
+        "Explore dashboard analytics",
+        "Sales analytics demo",
+        "A separate sample dashboard to demonstrate how transaction-level reporting works.",
+    )
     st.warning(
-        "This tab uses a small synthetic sample dataset included for dashboard demonstration. "
-        "It is NOT real sales data from Multan restaurants, ice-cream shops, or any named business."
+        "This section uses synthetic sample transactions. It is not actual sales data from any Multan restaurant or ice-cream business."
     )
 
     try:
@@ -248,10 +670,14 @@ with demo_tab:
         profit_margin = (total_profit / total_sales * 100) if total_sales else 0
 
         s1, s2, s3, s4 = st.columns(4)
-        s1.metric("Sample sales (USD)", f"{total_sales:,.2f}")
-        s2.metric("Sample profit (USD)", f"{total_profit:,.2f}")
-        s3.metric("Sample orders", f"{total_orders:,}")
-        s4.metric("Sample profit margin", f"{profit_margin:.1f}%")
+        with s1:
+            metric_card("Sample sales", f"${total_sales:,.2f}", "Illustrative USD figures", "↗", "#e5f5f2")
+        with s2:
+            metric_card("Sample profit", f"${total_profit:,.2f}", "Illustrative USD figures", "▣", "#edf2ff")
+        with s3:
+            metric_card("Sample orders", f"{total_orders:,}", "Unique sample order IDs", "▤", "#fff6e6")
+        with s4:
+            metric_card("Sample margin", f"{profit_margin:.1f}%", "Sample profit / sample sales", "％", "#fff0f4")
 
         monthly = (
             filtered.assign(Month=filtered["Order Date"].dt.to_period("M").dt.to_timestamp())
@@ -260,46 +686,53 @@ with demo_tab:
         )
         left, right = st.columns(2)
         with left:
-            st.markdown("#### Monthly sample sales")
-            fig = px.line(monthly, x="Month", y="Sales", markers=True)
+            st.markdown('<div class="subtle-label">Monthly sample sales</div>', unsafe_allow_html=True)
+            fig = px.line(monthly, x="Month", y="Sales", markers=True, color_discrete_sequence=["#0f766e"])
             fig.update_layout(xaxis_title=None, yaxis_title="Sample sales (USD)")
+            style_chart(fig)
             st.plotly_chart(fig, use_container_width=True)
         with right:
-            st.markdown("#### Sample sales by region")
+            st.markdown('<div class="subtle-label">Sample sales by region</div>', unsafe_allow_html=True)
             region_sales = filtered.groupby("Region", as_index=False)["Sales"].sum().sort_values("Sales", ascending=False)
-            fig = px.bar(region_sales, x="Region", y="Sales", color="Region")
+            fig = px.bar(region_sales, x="Region", y="Sales", color="Region", color_discrete_sequence=["#3157a4", "#0f766e", "#d97892", "#d6a246"])
             fig.update_layout(showlegend=False, xaxis_title=None, yaxis_title="Sample sales (USD)")
+            style_chart(fig)
             st.plotly_chart(fig, use_container_width=True)
 
         left, right = st.columns(2)
         with left:
-            st.markdown("#### Sample profit by category")
+            st.markdown('<div class="subtle-label">Sample profit by category</div>', unsafe_allow_html=True)
             category_profit = filtered.groupby("Category", as_index=False)["Profit"].sum()
-            fig = px.bar(category_profit, x="Category", y="Profit", color="Category")
+            fig = px.bar(category_profit, x="Category", y="Profit", color="Category", color_discrete_sequence=["#0f766e", "#3157a4", "#d6a246"])
             fig.update_layout(showlegend=False, xaxis_title=None, yaxis_title="Sample profit (USD)")
+            style_chart(fig)
             st.plotly_chart(fig, use_container_width=True)
         with right:
-            st.markdown("#### Top sample products")
+            st.markdown('<div class="subtle-label">Top sample products</div>', unsafe_allow_html=True)
             top_products = (
                 filtered.groupby("Product", as_index=False)["Sales"].sum()
                 .nlargest(10, "Sales").sort_values("Sales")
             )
-            fig = px.bar(top_products, x="Sales", y="Product", orientation="h")
+            fig = px.bar(top_products, x="Sales", y="Product", orientation="h", color_discrete_sequence=["#3157a4"])
             fig.update_layout(xaxis_title="Sample sales (USD)", yaxis_title=None)
+            style_chart(fig)
             st.plotly_chart(fig, use_container_width=True)
 
-        st.dataframe(
-            filtered.sort_values("Order Date", ascending=False),
-            use_container_width=True,
-            hide_index=True,
-        )
-
+        with st.expander("View sample transaction records"):
+            st.dataframe(
+                filtered.sort_values("Order Date", ascending=False),
+                use_container_width=True,
+                hide_index=True,
+            )
         st.download_button(
-            "Download illustrative sample records (CSV)",
+            "⬇  Download illustrative sample records",
             data=filtered.to_csv(index=False).encode("utf-8"),
             file_name="illustrative_sales_sample.csv",
             mime="text/csv",
+            key="download_sales",
         )
 
-st.divider()
-st.caption("Project data snapshot: 30 November 2026 • Built with Streamlit, Pandas and Plotly.")
+st.markdown(
+    f'<div class="footer-line">Built with Streamlit · Multan, Pakistan · Data snapshot: {SNAPSHOT_DATE}</div>',
+    unsafe_allow_html=True,
+)
