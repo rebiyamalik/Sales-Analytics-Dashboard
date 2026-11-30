@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
+import requests
 import streamlit as st
 
 BASE_DIR = Path(__file__).parent
@@ -456,6 +457,29 @@ def style_chart(fig, height: int = 340):
     return fig
 
 
+@st.cache_data(ttl=86400, show_spinner=False)
+def load_remote_image(url: str):
+    """Fetch remote photos on the Streamlit server so browser hotlink/CORS limits do not break cards."""
+    if not isinstance(url, str) or not url.startswith("https://"):
+        return None
+    try:
+        response = requests.get(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (compatible; MultanFoodAnalytics/1.0)",
+                "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+            },
+            timeout=(5, 15),
+        )
+        response.raise_for_status()
+        content_type = response.headers.get("content-type", "").lower()
+        if not content_type.startswith("image/") or len(response.content) > 8 * 1024 * 1024:
+            return None
+        return response.content
+    except requests.RequestException:
+        return None
+
+
 @st.cache_data
 def load_businesses(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path)
@@ -582,19 +606,24 @@ with directory_tab:
             photo_loaded = False
             used_fallback = False
             with card_cols[index % 3]:
-                if raw_image.startswith("https://"):
+                image_bytes = load_remote_image(raw_image)
+                if image_bytes:
                     try:
-                        st.image(raw_image, use_container_width=True)
+                        st.image(image_bytes, use_container_width=True)
                         photo_loaded = True
                     except Exception:
                         photo_loaded = False
-                if not photo_loaded and fallback_image.startswith("https://"):
-                    try:
-                        st.image(fallback_image, use_container_width=True)
-                        photo_loaded = True
-                        used_fallback = True
-                    except Exception:
-                        photo_loaded = False
+
+                if not photo_loaded:
+                    fallback_bytes = load_remote_image(fallback_image)
+                    if fallback_bytes:
+                        try:
+                            st.image(fallback_bytes, use_container_width=True)
+                            photo_loaded = True
+                            used_fallback = True
+                        except Exception:
+                            photo_loaded = False
+
                 if not photo_loaded:
                     st.markdown(
                         f'<div class="photo-placeholder">{"🍦" if type_class else "🍽️"}<span>Photo unavailable</span></div>',
