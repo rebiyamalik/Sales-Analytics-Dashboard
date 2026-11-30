@@ -1,0 +1,49 @@
+Order Date,Order ID,Region,Category,Product,Sales,Profit,Quantity
+2025-01-05,ORD-1001,East,Technology,Laptop,1200,180,1
+2025-01-08,ORD-1002,West,Furniture,Office Chair,350,55,2
+2025-01-12,ORD-1003,South,Office Supplies,Notebook Set,45,18,5
+2025-01-18,ORD-1004,Central,Technology,Wireless Mouse,80,24,2
+2025-02-03,ORD-1005,East,Furniture,Standing Desk,620,90,1
+2025-02-11,ORD-1006,West,Technology,Monitor,310,62,1
+2025-02-16,ORD-1007,South,Office Supplies,Printer Paper,32,10,4
+2025-02-21,ORD-1008,Central,Furniture,Bookshelf,275,35,1
+2025-03-02,ORD-1009,East,Technology,Tablet,430,74,1
+2025-03-09,ORD-1010,West,Office Supplies,Desk Organizer,28,9,2
+2025-03-14,ORD-1011,South,Furniture,Conference Table,950,130,1
+2025-03-25,ORD-1012,Central,Technology,Keyboard,95,28,2
+2025-04-04,ORD-1013,East,Office Supplies,Ink Cartridge,68,16,2
+2025-04-10,ORD-1014,West,Furniture,Office Desk,540,82,1
+2025-04-17,ORD-1015,South,Technology,Smartphone,780,115,1
+2025-04-26,ORD-1016,Central,Office Supplies,Stapler Pack,22,8,3
+2025-05-06,ORD-1017,East,Furniture,Meeting Chair,210,32,2
+2025-05-13,ORD-1018,West,Technology,External Drive,125,31,1
+2025-05-20,ORD-1019,South,Office Supplies,File Folders,36,12,4
+2025-05-29,ORD-1020,Central,Technology,Webcam,145,38,1
+2025-06-02,ORD-1021,East,Technology,Printer,260,48,1
+2025-06-09,ORD-1022,West,Furniture,Filing Cabinet,390,58,1
+2025-06-15,ORD-1023,South,Office Supplies,Whiteboard Markers,18,6,3
+2025-06-24,ORD-1024,Central,Furniture,Storage Cabinet,460,70,1
+2025-07-03,ORD-1025,East,Technology,Headphones,155,42,2
+2025-07-12,ORD-1026,West,Office Supplies,Desk Calendar,24,7,2
+2025-07-19,ORD-1027,South,Furniture,Ergonomic Chair,510,88,1
+2025-07-27,ORD-1028,Central,Technology,Router,115,29,1
+2025-08-05,ORD-1029,East,Office Supplies,Envelope Pack,16,5,4
+2025-08-14,ORD-1030,West,Technology,Projector,690,104,1
+2025-08-22,ORD-1031,South,Furniture,Side Table,175,26,1
+2025-08-30,ORD-1032,Central,Office Supplies,Desk Lamp,42,13,1
+2025-09-04,ORD-1033,East,Technology,Graphics Tablet,280,54,1
+2025-09-11,ORD-1034,West,Furniture,Reception Desk,740,108,1
+2025-09-18,ORD-1035,South,Office Supplies,Shipping Labels,20,6,5
+2025-09-26,ORD-1036,Central,Technology,Microphone,135,34,1
+2025-10-07,ORD-1037,East,Furniture,Visitor Chair,190,28,2
+2025-10-15,ORD-1038,West,Technology,Smart Watch,320,57,1
+2025-10-21,ORD-1039,South,Office Supplies,Document Tray,26,8,2
+2025-10-29,ORD-1040,Central,Furniture,Display Shelf,410,61,1
+2025-11-05,ORD-1041,East,Technology,Desktop Computer,1450,210,1
+2025-11-12,ORD-1042,West,Office Supplies,Printer Labels,30,9,3
+2025-11-19,ORD-1043,South,Furniture,Executive Desk,880,126,1
+2025-11-27,ORD-1044,Central,Technology,USB Hub,55,17,2
+2025-12-04,ORD-1045,East,Office Supplies,Paper Ream,15,5,5
+2025-12-12,ORD-1046,West,Technology,All-in-One PC,990,145,1
+2025-12-20,ORD-1047,South,Furniture,Meeting Table,670,96,1
+2025-12-28,ORD-1048,Central,Office Supplies,Desk Supplies Kit,58,19,2
