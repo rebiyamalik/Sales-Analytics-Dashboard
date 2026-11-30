@@ -577,27 +577,43 @@ with directory_tab:
             safe_url = escape(raw_url, quote=True) if raw_url.startswith("https://") else "#"
             raw_image = str(record.get("image_url", "")).strip()
             photo_source = str(record.get("image_source_url", "")).strip()
-            safe_photo_source = escape(photo_source, quote=True) if photo_source.startswith("https://") else ""
-            photo_credit = (
-                f'<a class="photo-credit" href="{safe_photo_source}" target="_blank" rel="noopener noreferrer">{"View public photo gallery ↗" if not raw_image.startswith("https://") else "Photo source ↗"}</a>'
-                if safe_photo_source else '<span class="photo-credit">No verified photo link</span>'
-            )
-            address = escape(str(record.get("address", "")))
+            fallback_image = str(record.get("fallback_image_url", "")).strip()
+            fallback_source = str(record.get("fallback_image_source_url", "")).strip()
+            photo_loaded = False
+            used_fallback = False
             with card_cols[index % 3]:
                 if raw_image.startswith("https://"):
                     try:
                         st.image(raw_image, use_container_width=True)
+                        photo_loaded = True
                     except Exception:
-                        st.markdown(
-                            f'<div class="photo-placeholder">{"🍦" if type_class else "🍽️"}<span>Photo could not load</span></div>',
-                            unsafe_allow_html=True,
-                        )
-                else:
+                        photo_loaded = False
+                if not photo_loaded and fallback_image.startswith("https://"):
+                    try:
+                        st.image(fallback_image, use_container_width=True)
+                        photo_loaded = True
+                        used_fallback = True
+                    except Exception:
+                        photo_loaded = False
+                if not photo_loaded:
                     st.markdown(
-                        f'<div class="photo-placeholder">{"🍦" if type_class else "🍽️"}<span>Photo not available</span></div>',
+                        f'<div class="photo-placeholder">{"🍦" if type_class else "🍽️"}<span>Photo unavailable</span></div>',
                         unsafe_allow_html=True,
                     )
-                card_html = f"""
+            safe_photo_source = escape(fallback_source if used_fallback else photo_source, quote=True)
+            if used_fallback:
+                photo_credit = (
+                    f'<a class="photo-credit" href="{safe_photo_source}" target="_blank" rel="noopener noreferrer">Representative image · not this business's own photo ↗</a>'
+                    if safe_photo_source else '<span class="photo-credit">Representative category image</span>'
+                )
+            elif photo_loaded and photo_source.startswith("https://"):
+                photo_credit = f'<a class="photo-credit" href="{escape(photo_source, quote=True)}" target="_blank" rel="noopener noreferrer">Photo source ↗</a>'
+            elif not raw_image and photo_source.startswith("https://"):
+                photo_credit = f'<a class="photo-credit" href="{escape(photo_source, quote=True)}" target="_blank" rel="noopener noreferrer">View public photo gallery ↗</a>'
+            else:
+                photo_credit = '<span class="photo-credit">Photo source not verified</span>'
+            address = escape(str(record.get("address", "")))
+            card_html = f"""
                 <div class="business-card-body">
                     <div class="business-top">
                         <span class="business-type {type_class}">{type_label}</span>
